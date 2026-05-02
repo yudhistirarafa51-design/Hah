@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>You are an idiot!</title>
+    <style>
+        /* Efek kedip latar belakang yang agresif */
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            background-color: white;
+            animation: flashBg 0.1s infinite steps(2);
+            font-family: "Comic Sans MS", "Arial", sans-serif;
+            cursor: crosshair;
+        }
+
+        /* Container utama */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            z-index: 1;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 80px;
+            animation: flashText 0.1s infinite steps(2);
+        }
+
+        /* Desain Smiley Klasik */
+        .smiley-container {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+
+        .face {
+            width: 100px; height: 100px;
+            border: 8px solid black;
+            border-radius: 50%;
+            position: relative;
+            animation: flashBorder 0.1s infinite steps(2);
+        }
+
+        .face::before, .face::after {
+            content: ''; position: absolute;
+            width: 12px; height: 20px;
+            background: black; border-radius: 50%;
+            top: 25px; animation: flashText 0.1s infinite steps(2);
+        }
+
+        .face::before { left: 25px; }
+        .face::after { right: 25px; }
+
+        .smile {
+            width: 60px; height: 30px;
+            border-bottom: 8px solid black;
+            border-radius: 0 0 60px 60px;
+            position: absolute; bottom: 15px; left: 20px;
+            animation: flashBorder 0.1s infinite steps(2);
+        }
+
+        /* Jendela mengambang buatan */
+        .fake-window {
+            position: absolute;
+            width: 250px; height: 150px;
+            background: #c0c0c0;
+            border: 3px solid #000;
+            box-shadow: 5px 5px 0px #808080;
+            z-index: 999;
+            display: flex; flex-direction: column;
+        }
+
+        .window-bar {
+            background: #000080; color: white;
+            padding: 3px; font-size: 12px; font-weight: bold;
+            display: flex; justify-content: space-between;
+        }
+
+        /* Animasi Keyframes */
+        @keyframes flashBg { 0% { background: white; } 100% { background: black; } }
+        @keyframes flashText { 0% { color: black; } 100% { color: white; } }
+        @keyframes flashBorder { 0% { border-color: black; } 100% { border-color: white; } }
+    </style>
+</head>
+<body onclick="ignite()">
+
+    <div class="main-content">
+        <div class="smiley-container">
+            <div class="face"><div class="smile"></div></div>
+            <div class="face"><div class="smile"></div></div>
+        </div>
+        <h1>You are an idiot!</h1>
+        <div class="smiley-container">
+            <div class="face"><div class="smile"></div></div>
+            <div class="face"><div class="smile"></div></div>
+        </div>
+        <p style="font-weight: bold;">(KLIK DI MANA SAJA UNTUK MULAI)</p>
+    </div>
+
+    <script>
+        let isStarted = false;
+
+        function ignite() {
+            if (isStarted) {
+                // Jika sudah mulai, klik tambahan akan menambah jendela baru
+                createWindow();
+                return;
+            }
+            
+            isStarted = true;
+
+            // 1. Putar Audio Asli
+            const audio = new Audio('https://ia800203.us.archive.org/21/items/you-are-an-idiot_202203/you-are-an-idiot.mp3');
+            audio.loop = true;
+            audio.play().catch(e => console.log("Audio diblokir browser, butuh interaksi user."));
+
+            // 2. Munculkan jendela mengambang secara otomatis
+            for (let i = 0; i < 6; i++) {
+                setTimeout(createWindow, i * 500);
+            }
+        }
+
+        function createWindow() {
+            const win = document.createElement('div');
+            win.className = 'fake-window';
+            win.innerHTML = `
+                <div class="window-bar"><span>You are an idiot!</span><span>[X]</span></div>
+                <div style="display:flex; justify-content:center; align-items:center; flex-grow:1; font-size:40px;">☺</div>
+            `;
+            document.body.appendChild(win);
+
+            let x = Math.random() * (window.innerWidth - 250);
+            let y = Math.random() * (window.innerHeight - 150);
+            let dx = (Math.random() - 0.5) * 15;
+            let dy = (Math.random() - 0.5) * 15;
+
+            function animate() {
+                x += dx; y += dy;
+                if (x <= 0 || x >= window.innerWidth - 250) dx *= -1;
+                if (y <= 0 || y >= window.innerHeight - 150) dy *= -1;
+                win.style.left = x + 'px';
+                win.style.top = y + 'px';
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Mencegah klik kanan agar susah dimatikan
+        document.addEventListener('contextmenu', e => e.preventDefault());
+    </script>
+</body>
+</html>
